@@ -1,36 +1,55 @@
+
 import React, { useState } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const LoginPage = () => {
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({
+    email: "",
+    password: ""
+  });
+
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // Update form fields
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
   };
 
+  // Handle login
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/auth/login", // backend login endpoint
+        "http://localhost:5000/api/auth/login",
         form,
-        { withCredentials: true } // send/receive cookies if using them
+        { withCredentials: true }
       );
 
-      // Store tokens in localStorage
+      // Save authentication tokens
       localStorage.setItem("token", res.data.accessToken);
       localStorage.setItem("refreshToken", res.data.refreshToken);
 
-      alert("Login successful ✅");
-      navigate("/"); // redirect to home or dashboard
+      // Save logged-in user details
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
+      // Notify Header about login
+      window.dispatchEvent(new Event("authChanged"));
+
+      alert("Login successful!");
+
+      // Redirect to home
+      navigate("/");
+
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed ❌");
+      alert(err.response?.data?.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -39,6 +58,7 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 px-4">
       <div className="w-full max-w-md bg-white shadow-xl rounded-3xl p-8">
+
         {/* Logo / Title */}
         <h1 className="text-3xl font-bold text-center text-orange-600 mb-6">
           CampusCart Login
@@ -46,13 +66,16 @@ const LoginPage = () => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
+
           {/* Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email
             </label>
+
             <div className="relative">
               <Mail className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+
               <input
                 type="email"
                 name="email"
@@ -70,8 +93,10 @@ const LoginPage = () => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Password
             </label>
+
             <div className="relative">
               <Lock className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+
               <input
                 type="password"
                 name="password"
@@ -86,12 +111,9 @@ const LoginPage = () => {
 
           {/* Forgot Password */}
           <div className="text-right">
-            <a
-              href="#"
-              className="text-sm text-orange-600 hover:underline font-medium"
-            >
+            <span className="text-sm text-gray-400 font-medium">
               Forgot password?
-            </a>
+            </span>
           </div>
 
           {/* Login Button */}
@@ -103,6 +125,7 @@ const LoginPage = () => {
             <LogIn className="w-5 h-5" />
             {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
         {/* Divider */}
@@ -114,14 +137,15 @@ const LoginPage = () => {
 
         {/* Sign Up Redirect */}
         <p className="text-center text-sm text-gray-600">
-          Don’t have an account?{" "}
-          <a
-            href="/signup"
+          Don't have an account?{" "}
+          <Link
+            to="/signup"
             className="text-orange-600 font-medium hover:underline"
           >
             Sign up
-          </a>
+          </Link>
         </p>
+
       </div>
     </div>
   );
