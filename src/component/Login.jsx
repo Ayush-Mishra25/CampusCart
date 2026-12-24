@@ -2,54 +2,45 @@
 import React, { useState } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../backend/api.js";
 
 const LoginPage = () => {
   const [form, setForm] = useState({
     email: "",
-    password: ""
+    password: "",
   });
 
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Update form fields
   const handleChange = (e) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
-  // Handle login
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        form,
-        { withCredentials: true }
-      );
+      const res = await api.post("/auth/login", form);
 
-      // Save authentication tokens
       localStorage.setItem("token", res.data.accessToken);
       localStorage.setItem("refreshToken", res.data.refreshToken);
-
-      // Save logged-in user details
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      // Notify Header about login
       window.dispatchEvent(new Event("authChanged"));
 
       alert("Login successful!");
-
-      // Redirect to home
       navigate("/");
-
-    } catch (err) {
-      alert(err.response?.data?.message || "Login failed. Please try again.");
+    } catch (error) {
+      console.error("Login error:", error);
+      alert(
+        error.response?.data?.message ||
+        "Login failed. Please check your credentials."
+      );
     } finally {
       setLoading(false);
     }
@@ -59,15 +50,12 @@ const LoginPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 px-4">
       <div className="w-full max-w-md bg-white shadow-xl rounded-3xl p-8">
 
-        {/* Logo / Title */}
         <h1 className="text-3xl font-bold text-center text-orange-600 mb-6">
           CampusCart Login
         </h1>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
 
-          {/* Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email
@@ -79,16 +67,15 @@ const LoginPage = () => {
               <input
                 type="email"
                 name="email"
-                placeholder="Enter your email"
+                placeholder="Enter email"
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
               />
             </div>
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Password
@@ -100,23 +87,15 @@ const LoginPage = () => {
               <input
                 type="password"
                 name="password"
-                placeholder="Enter your password"
+                placeholder="Enter password"
                 value={form.password}
                 onChange={handleChange}
                 required
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
               />
             </div>
           </div>
 
-          {/* Forgot Password */}
-          <div className="text-right">
-            <span className="text-sm text-gray-400 font-medium">
-              Forgot password?
-            </span>
-          </div>
-
-          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
@@ -128,21 +107,13 @@ const LoginPage = () => {
 
         </form>
 
-        {/* Divider */}
-        <div className="flex items-center my-6">
-          <hr className="flex-1 border-gray-300" />
-          <span className="px-3 text-gray-500 text-sm">OR</span>
-          <hr className="flex-1 border-gray-300" />
-        </div>
-
-        {/* Sign Up Redirect */}
-        <p className="text-center text-sm text-gray-600">
+        <p className="text-center text-sm text-gray-600 mt-6">
           Don't have an account?{" "}
           <Link
             to="/signup"
             className="text-orange-600 font-medium hover:underline"
           >
-            Sign up
+            Sign Up
           </Link>
         </p>
 
@@ -152,3 +123,4 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
+  

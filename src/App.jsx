@@ -1,18 +1,19 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import './App.css';
-import Header from './component/Header';
-import HeroSection from './component/Hero';
-import Categories from './component/Categories';
-import Footer from './component/Footer';
-import SellItemSection from './component/SellItem';
-import CampusCartBrowse from './component/Browse';
-import CampusCartWishlist from './component/WishList';
-import CampusCartCheckout from './component/Cart';
-import UserProfile from './component/User';
-import LoginPage from "./component/lOGIN.JSX";
-import ProtectedRoute from "./component/ProtectedRoute";
-import SignupPage from "./component/SIGNUP.JSX";
+import "./App.css";
 
+import Header from "./component/Header";
+import HeroSection from "./component/Hero";
+import Categories from "./component/Categories";
+import Footer from "./component/Footer";
+import SellItemSection from "./component/SellItem";
+import CampusCartBrowse from "./component/Browse";
+import CampusCartWishlist from "./component/WishList";
+import CampusCartCheckout from "./component/Cart";
+import UserProfile from "./component/User";
+import LoginPage from "./component/Login.jsx";
+import ProtectedRoute from "./component/ProtectedRoute";
+import SignupPage from "./component/Signup.jsx";
+import MyListings from "./component/MyListings";
 
 function App() {
   return (
@@ -66,7 +67,11 @@ function App() {
         <Route path="/browse" element={<CampusCartBrowse />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-
+        <Route path="/my-listings" element={
+          <ProtectedRoute>
+            <MyListings />
+          </ProtectedRoute>
+        } />
       </Routes>
     </Router>
   )

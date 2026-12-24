@@ -27,7 +27,7 @@ export const verifyJWT = async (req, res, next) => {
       if (err.name !== "TokenExpiredError") throw err;
 
       // Access token expired, try refresh
-      const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
+      const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
       if (!refreshToken) return res.status(401).json({ error: "Access token expired, refresh token missing" });
 
       const decodedRefresh = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET);

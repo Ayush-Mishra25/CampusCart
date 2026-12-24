@@ -4,6 +4,7 @@ import express from "express";
 import {
   createProduct,
   getAllProducts,
+  getMyProducts,
   deleteProduct
 } from "../controllers/Product.controller.js";
 
@@ -14,6 +15,9 @@ const router = express.Router();
 
 // Public route - Anyone can view products
 router.get("/", getAllProducts);
+
+// Protected route - Get logged-in user's products
+router.get("/my", verifyJWT, getMyProducts);
 
 // Protected route - Login required to upload products
 router.post(
